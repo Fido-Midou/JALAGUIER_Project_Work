@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vue P1 - Toggle + Navigation</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="data/items.js" defer></script>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js" defer></script>
+
+  <script defer>
+    document.addEventListener('DOMContentLoaded', () => {
+      const { createApp } = Vue;
+
+      createApp({
+        data() {
+          return {
+            items: (typeof topics !== 'undefined') ? topics : [],
+            idx: 0,
+            showTitle: true
+          };
+        },
+        computed: {
+          current() {
+            if (!this.items.length) return { title: '', def: '', img: '' };
+            return this.items[this.idx];
+          },
+          infoText() {
+            return this.showTitle ? this.current.title : this.current.def;
+          },
+          toggleLabel() {
+            return this.showTitle ? "Show description" : "Show title";
+          }
+        },
+
+        methods: {
+          toggle() {
+            this.showTitle = !this.showTitle;
+          },
+          next() {
+            if (!this.items.length) return;
+            this.idx = (this.idx + 1) % this.items.length;
+            this.showTitle = true;
+          },
+          prev() {
+            if (!this.items.length) return;
+            this.idx = (this.idx - 1 + this.items.length) % this.items.length;
+            this.showTitle = true;
+          }
+        },
+
+      }).mount('#app');
+    });
+  </script>
+
+</head>
+<body>
+  <header class="header">
+    <h1>All Toronto's Sports Teams</h1>
+    <p class="subtitle">Vue Content Behaviour Project</p>
+  </header>
+
+  <main id="app" class="container" aria-live="polite">
+    <section class="card">
+      <div class="media">
+        <img :src="current.img" :alt="current.title || 'Illustration'" loading="lazy" />
+      </div>
+        <div class="content">
+
+        <p class="counter">
+            Element {{ idx + 1 }} / {{ items.length || 0 }}
+        </p>
+
+        <div class="actions">
+            <button type="button" @click="prev">Previous</button>
+            <button type="button" @click="toggle">{{ toggleLabel }}</button>
+            <button type="button" @click="next">Next</button>
+        </div>
+
+        <transition name="fade">
+            <div v-if="showTitle">
+            <p class="title">{{ current.title }}</p>
+            </div>
+            <div v-else>
+            <p class="def">{{ current.def }}</p>
+            </div>
+        </transition>
+
+        </div>
+
+    </section>
+  </main>
+
+  <footer class="footer">
+    <small>By Frédéric JALAGUIER</small>
+  </footer>
+</body>
+</html>
